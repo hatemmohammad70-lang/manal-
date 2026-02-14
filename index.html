@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <title>رمضان كريم — امي الحنونة لولو </title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #fff5f8;
+            direction: rtl;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #c06;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #ffd6e0;
+            padding: 10px;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌙 رمضان كريم — امي الحنونة لولو </h1>
+    <p style="
+text-align:center;
+font-size:20px;
+color:#a04;
+margin-bottom:20px;
+">
+        كل عام وأنتي بخير وصحة وسعادة يا تاجت راسي ✨
+        رمضان كريم امي الغالية والحنونة 🌙
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>اليوم</th>
+                <th>رمضان</th>
+                <th>فجر</th>
+                <th>ضحى</th>
+                <th>ظهر</th>
+                <th>عصر</th>
+                <th>مغرب</th>
+                <th>عشاء</th>
+            </tr>
+        </thead>
+
+        <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+
+        const CITY = "Jerusalem";
+        const COUNTRY = "Israel";
+        const YEAR = 2026;
+
+        const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+        function clean(t) {
+            return t.split(" ")[0];
+        }
+
+        async function getMonth(m) {
+            const url = `https://api.aladhan.com/v1/calendarByCity/${YEAR}/${m}?city=${CITY}&country=${COUNTRY}&method=2`;
+            const r = await fetch(url);
+            const j = await r.json();
+            return j.data;
+        }
+
+        async function main() {
+
+            const feb = await getMonth(2);
+            const mar = await getMonth(3);
+            const all = [...feb, ...mar];
+
+            const ramadan = all.filter(d => d.date.hijri.month.number == 9);
+
+            const rows = document.getElementById("rows");
+
+            ramadan.forEach((d, i) => {
+
+                const g = d.date.gregorian;
+                const day = new Date(`${g.year}-${g.month.number}-${g.day}`).getDay();
+
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+<td>${AR_DAYS[day]}</td>
+<td>${i + 1}</td>
+<td>${clean(d.timings.Fajr)}</td>
+<td>${clean(d.timings.Sunrise)}</td>
+<td>${clean(d.timings.Dhuhr)}</td>
+<td>${clean(d.timings.Asr)}</td>
+<td>${clean(d.timings.Maghrib)}</td>
+<td>${clean(d.timings.Isha)}</td>
+`;
+
+                rows.appendChild(tr);
+
+            });
+
+        }
+
+        main();
+
+    </script>
+
+</body>
+
+</html>
